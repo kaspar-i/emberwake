@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0d0f18" />
+<meta name="description" content="Emberwake — a frozen gray world, one dying coal. Feed the fire and watch color bleed back into the world until you bring back the dawn." />
+<title>Emberwake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles.css?v=2" />
+</head>
+<body>
+  <!-- Game canvas (world only) -->
+  <canvas id="game" aria-label="Emberwake game world" tabindex="0"></canvas>
+
+  <!-- In-world HUD (DOM overlay) -->
+  <div id="hud" class="hud" hidden>
+    <!-- Top-left: resources -->
+    <div class="hud-resources" id="resources"></div>
+
+    <!-- Top-center: day / time arc -->
+    <div class="hud-time" id="timePanel">
+      <div class="time-arc"><div class="time-marker" id="timeMarker"></div></div>
+      <div class="time-label"><span id="dayLabel">Day 1</span> · <span id="phaseLabel">Dawn</span></div>
+    </div>
+
+    <!-- Top-right: fuel reserve (the always-legible death clock) -->
+    <div class="hud-fuel" id="fuelPanel" title="Warmth reserve — feed the fire before it runs out">
+      <svg viewBox="0 0 120 120" class="fuel-ring" aria-hidden="true">
+        <circle class="fuel-track" cx="60" cy="60" r="52" />
+        <circle class="fuel-fill" id="fuelFill" cx="60" cy="60" r="52" />
+      </svg>
+      <div class="fuel-center">
+        <div class="fuel-flame" id="fuelFlame">🔥</div>
+        <div class="fuel-num" id="fuelNum">100%</div>
+      </div>
+      <div class="fuel-cap" id="fuelCap">Ember</div>
+    </div>
+
+    <!-- Bottom-left: Kindled roster -->
+    <div class="hud-kindled" id="kindledRoster"></div>
+
+    <!-- Bottom-center: action hints -->
+    <div class="hud-actions" id="actionHints"></div>
+
+    <!-- Bottom-right: buttons -->
+    <div class="hud-buttons">
+      <button class="hud-btn" id="btnFeed" title="Feed the fire (F)"><span>🔥</span><small>Feed</small></button>
+      <button class="hud-btn" id="btnStoke" title="Stoke (Space)"><span>✨</span><small>Stoke</small></button>
+      <button class="hud-btn" id="btnBuild" title="Build (B)"><span>⚒</span><small>Build</small></button>
+      <button class="hud-btn" id="btnSettings" title="Settings (Esc)"><span>⚙</span><small>Menu</small></button>
+    </div>
+
+    <!-- Diegetic guide voice -->
+    <div class="guide" id="guide" hidden>
+      <div class="guide-orb"></div>
+      <div class="guide-text" id="guideText"></div>
+    </div>
+
+    <!-- Objective / next-goal ticker -->
+    <div class="objective" id="objective" hidden></div>
+
+    <!-- Night banner -->
+    <div class="night-banner" id="nightBanner" hidden></div>
+  </div>
+
+  <!-- Build / craft panel -->
+  <div class="panel-scrim" id="buildScrim" hidden>
+    <div class="panel" id="buildPanel" role="dialog" aria-label="Build">
+      <div class="panel-head"><h2>Build &amp; Kindle</h2><button class="x" id="buildClose" aria-label="Close">✕</button></div>
+      <div class="panel-grid" id="buildGrid"></div>
+      <div class="panel-hint">Greyed items show what you still need. Press <kbd>B</kbd> to toggle.</div>
+    </div>
+  </div>
+
+  <!-- Memory-ember vignette -->
+  <div class="memory-scrim" id="memoryScrim" hidden>
+    <div class="memory" id="memory">
+      <div class="memory-glow"></div>
+      <p class="memory-text" id="memoryText"></p>
+      <button class="btn-ghost" id="memoryClose">Let it fade</button>
+    </div>
+  </div>
+
+  <!-- Title / main menu -->
+  <div class="screen title-screen" id="titleScreen">
+    <div class="title-embers" id="titleEmbers"></div>
+    <div class="title-inner">
+      <h1 class="game-title">EMBER<span>WAKE</span></h1>
+      <p class="tagline">A frozen gray world. One dying coal.<br/>Feed it — and watch the world wake.</p>
+      <div class="title-buttons">
+        <button class="btn-primary" id="btnPlay">Keep the fire</button>
+        <button class="btn-secondary" id="btnDaily">Today's world <small id="dailyLabel"></small></button>
+        <button class="btn-secondary" id="btnContinue" hidden>Continue</button>
+      </div>
+      <button class="btn-link" id="btnHowto">How to play</button>
+      <div class="title-foot">Made as an autonomous build · <span id="verLabel">v1.0</span></div>
+    </div>
+  </div>
+
+  <!-- How to play -->
+  <div class="screen howto-screen" id="howtoScreen" hidden>
+    <div class="howto-inner">
+      <h2>How to play</h2>
+      <ul class="howto-list" id="howtoList"></ul>
+      <button class="btn-primary" id="howtoBack">Back</button>
+    </div>
+  </div>
+
+  <!-- Settings / pause -->
+  <div class="screen settings-screen" id="settingsScreen" hidden>
+    <div class="settings-inner">
+      <h2>Menu</h2>
+      <label class="setting"><span>Sound</span><input type="range" id="setVolume" min="0" max="100" value="70"/></label>
+      <label class="setting toggle"><span>Colorblind assist</span><input type="checkbox" id="setColorblind"/></label>
+      <label class="setting toggle"><span>Screen shake</span><input type="checkbox" id="setShake" checked/></label>
+      <div class="settings-buttons">
+        <button class="btn-primary" id="btnResume">Resume</button>
+        <button class="btn-secondary" id="btnToTitle">To title</button>
+        <button class="btn-danger" id="btnReset">Erase save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- First Dawn / share -->
+  <div class="screen dawn-screen" id="dawnScreen" hidden>
+    <div class="dawn-inner">
+      <h2 class="dawn-title">The First Dawn</h2>
+      <p class="dawn-sub" id="dawnSub"></p>
+      <canvas id="shareCard" class="share-card" width="720" height="378"></canvas>
+      <div class="dawn-buttons">
+        <button class="btn-primary" id="btnShare">Copy share card</button>
+        <button class="btn-secondary" id="btnKeepPlaying">Keep the fire burning</button>
+      </div>
+      <div class="dawn-note" id="shareNote"></div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="screen loading-screen" id="loadingScreen">
+    <div class="loading-ember"></div>
+    <div class="loading-text">waking the ember…</div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
