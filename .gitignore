@@ -4,3 +4,6 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+# Everything in Raw is kept in git, whatever its file type
+!/Raw/**
