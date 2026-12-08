@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__23f2aa8c-6bbb-464e-a178-32467ea2e536__*",
+      "mcp__claude_ai_Atlassian__*",
+      "mcp__4f7227d3-ed1f-4dc5-984c-a48df4557b45__*",
+      "mcp__claude_ai_Gmail__*"
+    ]
+  }
+}
